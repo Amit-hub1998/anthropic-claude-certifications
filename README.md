@@ -11,14 +11,14 @@ Claude Code and the Model Context Protocol (MCP). They are also listed on my
 
 ## Certificates
 
-| Course | Certificate | Verify |
-|---|---|---|
-| Claude Code in Action | [PDF](certificates/claude-code-in-action.pdf) | [Verify](https://academy.claude.com/verify/deee27ebd658037c8424044defc93bd4) |
-| Claude Code 101 | [PDF](certificates/claude-code-101.pdf) | [Verify](https://academy.claude.com/verify/42ccd55df896dcbb0369e275286f5f0e) |
-| Claude Platform 101 | [PDF](certificates/claude-platform-101.pdf) | [Verify](PLATFORM-101-VERIFY-LINK) |
-| Building with the Claude API | [PDF](certificates/building-with-the-claude-api.pdf) | [Verify](CLAUDE-API-VERIFY-LINK) |
-| Introduction to Model Context Protocol | [PDF](certificates/introduction-to-mcp.pdf) | [Verify](INTRO-MCP-VERIFY-LINK) |
-| Advanced Model Context Protocol (MCP) | [PDF](certificates/advanced-mcp.pdf) | [Verify](https://academy.claude.com/verify/8a245e1625860eec0993ad097ec0850e) |
+| Course | Verify |
+|---|---|
+| Claude Code in Action | [Verify](https://academy.claude.com/verify/deee27ebd658037c8424044defc93bd4) |
+| Claude Code 101 | [Verify](https://academy.claude.com/verify/42ccd55df896dcbb0369e275286f5f0e) |
+| Claude Platform 101 | [Verify](PLATFORM-101-VERIFY-LINK) |
+| Building with the Claude API | [Verify](CLAUDE-API-VERIFY-LINK) |
+| Introduction to Model Context Protocol | [Verify](INTRO-MCP-VERIFY-LINK) |
+| Advanced Model Context Protocol (MCP) | [Verify](https://academy.claude.com/verify/8a245e1625860eec0993ad097ec0850e) |
 
 ## What each course covers
 
