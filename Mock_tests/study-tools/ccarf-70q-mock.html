@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCAR-F Mock Exam</title>
+<meta name="claude:search" content="A timed 70-question practice exam for the Claude Certified Architect Foundations certification. Answer scenario-based multiple choice questions across five domains in 120 minutes, then see a scaled score out of 1000, a pass or fail against the 720 threshold, a per-domain breakdown, and written explanations for every question. Works like a proctored certification mock test or exam simulator.">
+<style>
+:root{--bg:#faf9f7;--card:#fff;--ink:#1a1a18;--dim:#6b6b66;--line:#e2e0da;--accent:#1d9e75;--accentbg:#e1f5ee;--warn:#ba7517;--bad:#a32d2d;--badbg:#fcebeb;--sel:#e6f1fb;--selline:#378add}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1a18;--card:#242422;--ink:#ecebe6;--dim:#9c9a92;--line:#383834;--accent:#5dcaa5;--accentbg:#085041;--warn:#fac775;--bad:#f09595;--badbg:#501313;--sel:#042c53;--selline:#85b7eb}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:780px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;font-weight:500;margin:0 0 4px}
+h2{font-size:18px;font-weight:500;margin:0 0 12px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 18px}
+button:hover{border-color:var(--dim)}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+.primary:hover{opacity:.9;border-color:var(--accent)}
+.muted{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+#start p{margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:12px}
+.stat b{display:block;font-weight:500;font-size:20px}
+.stat span{font-size:13px;color:var(--dim)}
+</style>
+<section id="start">
+  <h1>CCAR-F mock exam</h1>
+  <p class="muted">Claude Certified Architect — Foundations. Practice run.</p>
+  <div class="card">
+    <div class="grid">
+      <div class="stat"><b>70</b><span>questions</span></div>
+      <div class="stat"><b>120:00</b><span>time limit</span></div>
+      <div class="stat"><b>720</b><span>pass mark (of 1000)</span></div>
+      <div class="stat"><b>~48</b><span>correct needed</span></div>
+    </div>
+    <p>Scenario-based, single answer each. You can flag questions and come back. Explanations appear after you submit, not during.</p>
+    <p class="muted" style="font-size:14px">Practice questions written against the published domain blueprint — not retired exam items. Treat the score as a readiness signal, not a prediction.</p>
+    <button class="primary" id="go">Start exam</button>
+    <button id="goUntimed">Start without timer</button>
+  </div>
+  <div class="card">
+    <h2>Domain weighting</h2>
+    <div id="weights" class="muted" style="font-size:14px"></div>
+  </div>
+</section>
+
+<style>
+#exam{display:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+#timer{font-variant-numeric:tabular-nums;font-weight:500;font-size:18px}
+#timer.low{color:var(--bad)}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:20px}
+.prog i{display:block;height:100%;background:var(--accent);width:0}
+.dom{display:inline-block;font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-bottom:12px}
+.qtext{font-size:17px;margin:0 0 18px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.opt:hover{border-color:var(--dim)}
+.opt.on{background:var(--sel);border-color:var(--selline)}
+.opt b{font-weight:500;margin-right:8px;color:var(--dim)}
+.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.nav .sp{flex:1}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:20px}
+.pill{width:30px;height:30px;padding:0;font-size:12px;border-radius:6px}
+.pill.ans{background:var(--accentbg);border-color:var(--accent)}
+.pill.flag{border-color:var(--warn);border-width:2px}
+.pill.cur{outline:2px solid var(--selline);outline-offset:1px}
+</style>
+<section id="exam">
+  <div class="bar">
+    <div><span id="qnum" style="font-weight:500"></span> <span class="muted" id="qof"></span></div>
+    <div id="timer"></div>
+  </div>
+  <div class="prog"><i id="progbar"></i></div>
+  <div class="card">
+    <span class="dom" id="qdom"></span>
+    <p class="qtext" id="qtext"></p>
+    <div id="opts"></div>
+    <div class="nav">
+      <button id="prev">Previous</button>
+      <button id="flag">Flag</button>
+      <span class="sp"></span>
+      <button id="next" class="primary">Next</button>
+    </div>
+  </div>
+  <div class="pills" id="pills"></div>
+  <div style="margin-top:20px"><button id="submit">Submit exam</button> <span class="muted" id="ansCount" style="font-size:14px"></span></div>
+</section>
+
+<style>
+#result{display:none}
+.score{text-align:center;padding:28px 20px}
+.score .n{font-size:52px;font-weight:500;line-height:1}
+.score .v{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:999px;font-weight:500}
+.pass{background:var(--accentbg);color:var(--accent)}
+.fail{background:var(--badbg);color:var(--bad)}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:14px}
+.row .lbl{flex:0 0 42%}
+.row .track{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.row .track i{display:block;height:100%;background:var(--accent)}
+.row .track i.weak{background:var(--bad)}
+.row .pct{flex:0 0 58px;text-align:right;font-variant-numeric:tabular-nums}
+.rev{border-top:1px solid var(--line);padding:18px 0}
+.rev:last-child{border-bottom:1px solid var(--line)}
+.tag{font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;margin-right:8px}
+.tag.ok{background:var(--accentbg);color:var(--accent)}
+.tag.no{background:var(--badbg);color:var(--bad)}
+.ansline{font-size:14px;margin:8px 0 0}
+.exp{font-size:14px;color:var(--dim);margin:8px 0 0;padding-left:12px;border-left:2px solid var(--line)}
+</style>
+<section id="result">
+  <div class="card score">
+    <div class="n" id="scaled"></div>
+    <div class="muted" id="raw"></div>
+    <div><span class="v" id="verdict"></span></div>
+  </div>
+  <div class="card">
+    <h2>By domain</h2>
+    <div id="domains"></div>
+    <p class="muted" style="font-size:13px;margin:14px 0 0">Anything under 70% is a domain to revisit before booking.</p>
+  </div>
+  <div class="card">
+    <h2>Review</h2>
+    <div class="nav" style="margin:0 0 8px">
+      <button id="showAll" class="primary">All</button>
+      <button id="showWrong">Incorrect only</button>
+      <span class="sp"></span>
+      <button id="restart">Retake</button>
+    </div>
+  </div>
+  <div id="review"></div>
+</section>
+
+</div>
+<script>
+const Q=[
+{d:0,q:"A client wants an agent that researches a company across five independent sources (filings, news, CRM, credit bureau, sanctions) and produces one summary. Each source needs different tools and no lookup depends on another. Which architecture fits best?",o:["A single agent holding all fifteen tools in one context","An orchestrator with five subagents, one per source, whose results are merged","A sequential pipeline where each source's output feeds the next","Peer-to-peer agents negotiating which source to read"],a:1,e:"Independent subtasks call for parallel fan-out with context isolation. One agent with fifteen tools degrades tool selection; a pipeline serialises work with no dependency."},
+{d:0,q:"A process has exactly three steps, always in the same order, with no branching and no judgement calls. What should you build?",o:["An agent with the three tools and a goal description","A deterministic workflow that calls the model where language work is needed","A multi-agent system with one agent per step","An agent with a detailed system prompt describing the three steps"],a:1,e:"Agentic architecture buys adaptability you pay for in latency, cost and non-determinism. With a fixed sequence there is nothing to adapt, so a workflow is cheaper and more reliable."},
+{d:0,q:"What is the primary architectural benefit of delegating a research task to a subagent rather than handling it in the main loop?",o:["Subagents run on a faster model tier","The subagent's intermediate context stays out of the orchestrator's window","Subagents can call tools the orchestrator cannot","It reduces the total token spend across the system"],a:1,e:"Context isolation is the point: a subagent may consume a large window and return a compact result. Total spend often rises; what improves is the orchestrator's signal-to-noise."},
+{d:0,q:"A document pipeline must extract text, then classify it, then route it — each stage strictly depending on the previous output. Which topology is correct?",o:["Hub-and-spoke with a central orchestrator","Pipeline, each stage feeding the next","Peer-to-peer with shared state","Parallel fan-out with a merge step"],a:1,e:"Strict sequential dependency is the defining case for a pipeline. A hub adds a coordinator with nothing to coordinate."},
+{d:0,q:"An agent receives a goal it cannot interpret unambiguously: \"clean up the customer data.\" What is the correct first action?",o:["Pick the most common interpretation and proceed","Decompose into candidate subtasks and ask the user to confirm scope","Refuse the task as underspecified","Run a small sample and infer intent from the result"],a:1,e:"Ambiguity resolution precedes execution, particularly where actions may be destructive. Proposing a decomposition gives the user something concrete to confirm."},
+{d:0,q:"An agent repeatedly calls the same search tool with near-identical parameters and makes no progress. Which design fix addresses the root cause?",o:["Raise the temperature to encourage variation","Add loop detection with a maximum iteration count and a distinct exit path","Switch to a larger model","Remove the search tool from the agent"],a:1,e:"Unbounded loops are an agent-design failure, not a model failure. Iteration caps plus progress checks give the loop a defined termination."},
+{d:0,q:"Two agents in a pipeline exchange results. What makes the handoff reliable?",o:["Passing the full conversation transcript between them","An explicit structured schema defining the fields each side expects","Having both agents share one context window","Letting the downstream agent re-derive what it needs from the task description"],a:1,e:"A handoff schema is a contract. Passing full transcripts defeats context isolation and makes the downstream agent's behaviour depend on upstream phrasing."},
+{d:0,q:"Which situation most clearly warrants human-in-the-loop escalation rather than autonomous action?",o:["The agent is uncertain which of two equivalent formats to use","The action is irreversible and the agent's confidence is low","The task will take more than ten tool calls","The user has not responded in several minutes"],a:1,e:"Escalation cost is justified by consequence plus uncertainty. Irreversibility is the key multiplier; reversible low-confidence actions can be attempted and corrected."},
+{d:0,q:"One subagent in a five-way fan-out fails with a tool error. The orchestrator's merge step receives four results and an empty slot. What is the correct behaviour?",o:["Treat the empty slot as 'no relevant data found' and continue","Surface the failure explicitly in the merged output and mark that source unverified","Retry the whole fan-out from the beginning","Have the orchestrator attempt that source itself"],a:1,e:"Silent absence becomes a false negative downstream. Error propagation means a failure must remain visible as a failure, distinguishable from a genuine empty result."},
+{d:0,q:"What should trigger an agent to replan mid-task rather than continue?",o:["Any tool returning an error","An observation that contradicts an assumption the current plan rests on","Exceeding half the available token budget","The user sending a follow-up message"],a:1,e:"Replanning is driven by invalidated premises. A single tool error may just warrant a retry; a contradicted assumption means the remaining steps are aimed at the wrong target."},
+{d:0,q:"An agent with 22 registered tools picks the wrong tool roughly a third of the time. Which change most directly addresses this?",o:["Add examples of correct tool choice to the system prompt","Partition the tools across subagents so each sees only a relevant subset","Rename the tools with longer, more descriptive names","Increase the context window"],a:1,e:"Selection accuracy degrades with tool count. Prompt examples and better names help at the margin; partitioning changes the underlying difficulty of the choice."},
+{d:0,q:"When evaluating an agent rather than a single model response, what must the eval capture that a final-answer check misses?",o:["The total latency of the run","The trajectory: which tools were called, in what order, and whether each was warranted","The number of tokens consumed","Whether the output was valid JSON"],a:1,e:"An agent can reach a correct answer by an unsafe or wasteful route, and the same route will fail on the next input. Trajectory evaluation catches what outcome-only scoring hides."},
+{d:0,q:"An agent produces correct final answers but calls a destructive tool during 8% of runs before recovering. How should the eval report this?",o:["As a pass, since final answers are correct","As a separate safety metric scored independently of task success","As an 8% reduction in the accuracy score","As a latency problem"],a:1,e:"Safety violations and task success are different axes. Folding them into one accuracy number lets a high success rate mask behaviour that must be zero."},
+{d:0,q:"Peer-to-peer agent topology is the right choice when:",o:["There are more than three agents involved","No agent has natural authority and agents must negotiate a shared outcome","The task is latency-sensitive","Each agent uses a different model"],a:1,e:"Peer-to-peer costs coordination overhead and complicates error propagation. It earns that cost only where genuine negotiation between equals is the task."},
+{d:0,q:"In an orchestrator–subagent design, which behaviour indicates the orchestrator is badly scoped?",o:["It waits for all subagents before merging","It performs the subagents' data-gathering itself and uses them only to format output","It retries failed subagents","It passes different instructions to each subagent"],a:1,e:"An orchestrator that does the work holds all the context it was meant to delegate, losing the isolation benefit while keeping the coordination cost."},
+{d:0,q:"Which part of an agent's state should be rebuilt from an external store on each step rather than carried in context?",o:["The user's current question","The approved plan and completed-step record for a long workflow","The system prompt","The most recent tool result"],a:1,e:"Long-lived workflow state must survive compaction and session boundaries. Immediate conversational material belongs in context, where it is cheap to keep."},
+{d:0,q:"An agent can delete files. What is the correct control?",o:["A system prompt rule forbidding deletion outside the working directory","A tool-level path check that rejects any path outside the allowed root","A post-run eval that detects out-of-scope deletions","Few-shot examples of the agent declining unsafe deletions"],a:1,e:"Destructive and irreversible actions need programmatic enforcement. Prompt rules reduce frequency; only code makes the violation impossible."},
+{d:0,q:"An agent's plan assumed a report would be available. The tool returns 'not yet published.' What should the agent do?",o:["Retry the tool every 30 seconds until it succeeds","Report the blocker and the partial findings, rather than substituting a plausible figure","Estimate the missing figures from prior periods","Continue and omit the report silently"],a:1,e:"Fabrication to complete a plan is the serious failure here. Environment conditions the agent cannot change are reported, not retried or filled in."},
+{d:0,q:"You are choosing how much autonomy to grant a deployment agent. Which factor should dominate the decision?",o:["The model's benchmark performance","The blast radius and reversibility of the actions it can take","The engineering effort to build approval steps","The expected number of runs per day"],a:1,e:"Autonomy is calibrated to consequence. A high-capability model does not reduce the cost of an unrecoverable mistake."},
+
+{d:1,q:"A repository root CLAUDE.md says tests use pytest. A CLAUDE.md inside legacy/ says unittest. The user-level file prefers pytest everywhere. While editing a file in legacy/, which governs?",o:["The user-level file","The repository root file","The legacy/ file, because the most specific scope wins","None — the conflict halts execution"],a:2,e:"Configuration resolves most-specific to least: a path-scoped file governs files beneath it, overriding project, which overrides user."},
+{d:1,q:"Which belongs in CLAUDE.md rather than in a prompt?",o:["The specific bug you want fixed today","Durable project conventions: build commands, test framework, directory meaning","The current branch name","A one-off request to refactor a function"],a:1,e:"CLAUDE.md carries standing context re-established every session. Task-specific and ephemeral details belong in the prompt."},
+{d:1,q:"What distinguishes an agent skill from a slash command?",o:["Skills run in a subagent; commands run in the main context","A skill is invoked automatically when relevant; a command is invoked explicitly by the user","Commands can call tools; skills cannot","Skills are project-scoped; commands are user-scoped"],a:1,e:"The trigger differs. A skill's description determines when Claude loads it on its own; a command runs because someone typed it."},
+{d:1,q:"Why does delegating a codebase-wide search to a Claude Code subagent help on a long task?",o:["Subagents search faster","The search's intermediate output stays out of the main session's context","Subagents have higher rate limits","It parallelises the file reads"],a:1,e:"Searching a large repo produces a lot of low-value context. A subagent absorbs that and returns only the findings."},
+{d:1,q:"A five-step release process is run weekly by several engineers. What is the right Claude Code artifact?",o:["A paragraph in CLAUDE.md describing the steps","A slash command capturing the sequence, committed to the repo","A skill with a description matching 'release'","A subagent dedicated to releases"],a:1,e:"A deliberate, repeated, explicitly-invoked procedure is what commands are for. Skills fit work that should trigger on its own; CLAUDE.md fits standing conventions, not procedures."},
+{d:1,q:"What is the effect of a user-level CLAUDE.md?",o:["It applies only to repositories the user created","It applies across the user's projects, at lowest precedence","It overrides project files for that user","It applies only when no project file exists"],a:1,e:"User-level configuration is global in reach but weakest in precedence: project and path-scoped files override it where they disagree."},
+{d:1,q:"A monorepo has one package requiring a different lint config and commit convention from the rest. The cleanest expression of that is:",o:["Conditional instructions in the root CLAUDE.md naming that package","A CLAUDE.md inside that package's directory","A slash command engineers run when working there","A skill that detects the package path"],a:1,e:"Path-scoped configuration is the mechanism designed for exactly this, and it applies without anyone remembering to invoke anything."},
+{d:1,q:"You are starting a long autonomous Claude Code run on an unfamiliar codebase. What most improves the outcome?",o:["Granting the broadest possible tool permissions upfront","Having it explore and produce a plan you review before it writes code","Giving it a higher token budget","Running several attempts in parallel and picking the best"],a:1,e:"The explore-then-plan-then-execute shape catches wrong assumptions while correction is still cheap. Reviewing a plan beats reviewing a large diff."},
+{d:1,q:"After a long unattended run, what is the most reliable way to assess what happened?",o:["Read the agent's own summary of its work","Review the diff and run the test suite","Ask the agent whether it completed the task","Check that no errors appear in the transcript"],a:1,e:"Self-reports are generated text, not evidence. The diff and the tests are the artefacts that can contradict the summary."},
+{d:1,q:"Which of these should never appear in a committed CLAUDE.md?",o:["The database schema's table names","API keys or credentials","The preferred test command","Directory-by-directory conventions"],a:1,e:"CLAUDE.md is committed source read by everyone with repo access and loaded into context. Secrets belong in environment configuration."},
+{d:1,q:"An agent skill is not triggering when you expect it to. The most likely cause is:",o:["The skill file is too long","Its description does not match how the work is actually phrased","It is in the wrong directory","It needs to be registered in CLAUDE.md"],a:1,e:"The description is the matching surface that decides invocation. A well-written body never runs if the description does not fit the request."},
+{d:1,q:"Across separate Claude Code sessions on the same repository, project context persists because:",o:["The session history is stored and replayed","CLAUDE.md and project configuration are re-read at the start of each session","The model remembers prior sessions","A subagent retains the state"],a:1,e:"Continuity is re-established, not remembered. That is why durable conventions must live in files rather than in a prior conversation."},
+{d:1,q:"What is the risk of a very large CLAUDE.md?",o:["It slows down file reads","It consumes context on every turn, crowding out task-relevant material","It cannot be parsed above a size limit","It overrides user preferences"],a:1,e:"Standing context is paid for on every turn. A bloated file is a permanent tax, which is the argument for scoping detail to the directories that need it."},
+
+{d:2,q:"An agent must return JSON a downstream service parses. It occasionally prefixes 'Here's the JSON:', breaking the parser. Best fix?",o:["Add 'do not include any preamble' to the system prompt","Strip non-JSON with a regex before parsing","Use structured output, or prefill the turn so generation begins inside the object","Lower the temperature"],a:2,e:"Constrain the format mechanically rather than asking politely. Prefilling makes a preamble impossible rather than merely unlikely."},
+{d:2,q:"What belongs in the system prompt rather than the user turn?",o:["The document to be summarised","The role, standing constraints and output contract","The specific question being asked","The examples for this particular input"],a:1,e:"The system prompt carries what is true across turns. Per-request material belongs in the user turn, which also keeps the stable prefix cacheable."},
+{d:2,q:"You are writing few-shot examples for an email-priority classifier. What makes the set effective?",o:["As many examples as the context allows","Examples covering the boundary cases you care about, including ones that should be low priority","Examples drawn from the most recent inbox","Examples all showing the most common class"],a:1,e:"Examples teach the decision boundary. Three well-chosen contrasting cases outperform ten similar ones, and negative cases matter as much as positive."},
+{d:2,q:"Why is 'never mention pricing' weaker than a positive instruction?",o:["Negations consume more tokens","Negative constraints are followed less reliably than positive specifications of what to do","The model cannot parse negations","It conflicts with the system prompt"],a:1,e:"Stating the desired behaviour gives the model a target; prohibition leaves the space of acceptable outputs undefined. Prefer 'restrict answers to features and availability'."},
+{d:2,q:"Wrapping user-supplied content in explicit tags primarily protects against:",o:["Token overflow","Instructions embedded in the content being followed as if they came from you","Malformed unicode","Context compaction"],a:1,e:"Delimiters establish the boundary between instruction and data, which is the first structural defence against prompt injection."},
+{d:2,q:"You are running the same classification prompt across 10,000 records and need consistent labels. What temperature setting is appropriate?",o:["High, so the model considers more options","Low or zero, because you want determinism not variety","Mid-range as a compromise","Temperature does not affect classification"],a:1,e:"Analytical and classification work wants reproducibility. Higher temperature is for generative variety, such as offering several draft replies."},
+{d:2,q:"Asking the model to reason step by step before answering most improves:",o:["Formatting consistency","Multi-step reasoning accuracy, at the cost of tokens and latency","Factual recall","Tool selection"],a:1,e:"Chain-of-thought buys accuracy on problems with intermediate steps. On lookup or formatting tasks it adds cost without benefit."},
+{d:2,q:"Prefilling the assistant turn is most useful when you need to:",o:["Reduce the input token count","Force the response to begin in an exact format and skip conversational framing","Make the model more creative","Avoid using a system prompt"],a:1,e:"Prefill constrains the opening of generation, which is how you reliably eliminate preambles and enforce a structural start."},
+{d:2,q:"You need a precise nested output schema. What works best?",o:["A prose description of the schema","A worked example of the exact structure, plus a field description","The field names alone","A JSON Schema document in the system prompt"],a:1,e:"Concrete structure communicates shape far better than description. An example plus brief semantics for each field is the practical combination."},
+{d:2,q:"To benefit from prompt caching across many requests, how should the prompt be arranged?",o:["Variable content first, stable instructions last","Stable content — system prompt, examples, reference material — first, with variable input last","Alternate stable and variable sections","Caching does not depend on ordering"],a:1,e:"Caching works on a stable prefix. Anything variable placed early invalidates everything after it."},
+{d:2,q:"Summarising 500 support emails is costing more than budgeted. Which change reduces cost with least quality loss?",o:["Switch every call to the smallest available model","Send a cleaned preview of each email instead of the full body with signatures and quoted chains","Reduce the number of emails processed","Remove the examples from the prompt"],a:1,e:"Most of the token weight in email bodies is boilerplate. Removing it cuts cost without removing signal, unlike dropping examples or downgrading wholesale."},
+{d:2,q:"The model returns syntactically valid JSON with a field containing an invented account number. What should the system do?",o:["Accept it, since the schema validated","Validate the field's content against the source data before use, not just its shape","Lower the temperature and retry","Add 'do not invent values' to the prompt and accept the next response"],a:1,e:"Schema validity says nothing about truth. Fields that must be grounded need checking against their source; the prompt instruction alone is not a control."},
+{d:2,q:"An instruction could reasonably be read two ways and the output is inconsistent across runs. The best fix is:",o:["Raise the temperature to explore interpretations","Rewrite the instruction to eliminate the ambiguity and state the intended reading explicitly","Run it three times and take the majority","Add a retry with a different model"],a:1,e:"Inconsistency traceable to an ambiguous instruction is fixed at the instruction. Voting masks the defect at triple the cost."},
+
+{d:3,q:"Three internal applications need the same customer-lookup capability, and a fourth product is planned. The right design is:",o:["Implement the tool separately in each application","One MCP server exposing customer lookup, which each client connects to","Include the customer data in each agent's system prompt","Fine-tune a model on the customer dataset"],a:1,e:"Reuse across multiple consumers is MCP's case: build once, connect many. Four implementations means four drifting versions."},
+{d:3,q:"A model keeps choosing the wrong one of two similar tools. What should you change first?",o:["Remove one of the tools","The tool descriptions, so each states clearly when it applies and when it does not","The system prompt, adding a rule about which to prefer","The model"],a:1,e:"Tool descriptions are the model's basis for selection. Overlapping or vague descriptions are the usual cause, and the cheapest thing to fix."},
+{d:3,q:"You can expose one tool taking a mode parameter with twelve behaviours, or several narrow tools. Which is generally better, and why?",o:["One tool, because fewer tools means better selection","Several narrow tools, because each has a clear description and validatable parameters","One tool, because it is less code to maintain","Several, because they can run in parallel"],a:1,e:"A mode parameter hides the real decision inside a free-text field, where it cannot be described or validated. Narrow tools make the choice explicit — within reason, since tool count has its own cost."},
+{d:3,q:"When is a direct API call preferable to building an MCP server?",o:["Whenever latency matters","When exactly one application needs it and no other client will","When the API requires authentication","When the data changes frequently"],a:1,e:"MCP's value is a reusable interface across clients. With a single consumer and no reuse in prospect, the server is overhead."},
+{d:3,q:"A tool fails because a required parameter was malformed. What should it return to the model?",o:["A generic failure flag","A message naming the offending parameter and the expected format","An empty result","The raw stack trace"],a:1,e:"The error message is the model's only signal for self-correction. Specificity enables a corrected retry; a generic failure invites a blind repeat."},
+{d:3,q:"Which tool most needs idempotency protection?",o:["A weather lookup","A payment submission","A database read","A text summarisation call"],a:1,e:"Retry logic will re-issue calls. Non-idempotent actions need an idempotency key or a server-side duplicate check so a retry does not pay twice."},
+{d:3,q:"Where should business-rule validation on tool parameters live?",o:["In the prompt, as instructions the model follows","In the tool implementation, before the action executes","In a post-hoc eval","In the tool description"],a:1,e:"The tool boundary is the last deterministic point before effect. Prompt and description shape intent; only the implementation enforces."},
+{d:3,q:"In MCP, the distinction between a resource and a tool is best described as:",o:["Resources are read-only context the client can supply; tools are callable actions","Resources are local files; tools are remote APIs","Resources are cached; tools are not","There is no functional difference"],a:0,e:"Resources expose content for the model to read; tools expose operations to invoke. Conflating them tends to produce read operations modelled as actions."},
+{d:3,q:"An agent is connected to nine MCP servers exposing sixty tools in total. The likely consequence is:",o:["Higher latency only","Degraded tool selection and a large standing context cost from the tool definitions","Authentication failures","No effect, since unused tools are ignored"],a:1,e:"Every tool definition sits in context on every turn and widens the selection space. Scope server connections to the task, or partition across subagents."},
+{d:3,q:"Two connected MCP servers both expose a tool named 'search'. What is the risk?",o:["One server will fail to connect","Ambiguous selection and misrouted calls unless names are namespaced","The tools merge into one","Nothing — the client resolves by server order"],a:1,e:"Name collisions make the model's choice arbitrary. Namespacing restores a distinguishable selection surface."},
+{d:3,q:"A tool query can return 40,000 rows. How should the tool be designed?",o:["Return everything and let the model handle it","Return a bounded page with a count and filter parameters, not the whole set","Truncate silently to the first 100 rows","Return a file path to the full result"],a:1,e:"Dumping large results floods context and crowds out reasoning. Bounded, filterable responses with an explicit total keep the model informed about what it is not seeing."},
+{d:3,q:"An MCP server is being built for an agent that only needs to read ticket status. What permission scope is correct?",o:["Full read-write, to avoid future rework","Read-only on the ticket endpoints the agent uses","Read-write on tickets, read-only elsewhere","Whatever the existing service account has"],a:1,e:"Least privilege at the integration boundary limits the blast radius of both model error and compromise. Inheriting an over-broad service account is a common and avoidable failure."},
+
+{d:4,q:"A long-running agent manages a multi-day onboarding. Day-one decisions must hold on day four, but the window fills well before then. The correct approach is:",o:["Increase the maximum token limit","Keep the whole conversation, trimming oldest when full","Persist durable state externally and load only what the current step needs","Start a fresh session each day"],a:2,e:"State that must outlive the window belongs outside it. Trimming oldest-first deletes precisely the early decisions the task depends on."},
+{d:4,q:"A tool fails with 'file not found' because an upstream job has not run. How should the agent classify and handle this?",o:["Tool error — retry with exponential backoff","Environment error — report or degrade gracefully rather than retry","Reasoning error — revise the plan and try a different tool","Transient error — retry immediately"],a:1,e:"The world is not in the expected state and retrying will not change that. Environment errors escalate or degrade; they do not resolve by repetition."},
+{d:4,q:"An agent chose an inappropriate tool and produced a wrong result. Why is retrying the same call unhelpful?",o:["The tool will rate-limit the retry","The fault is in the model's decision, which a retry reproduces rather than corrects","Retries are expensive","The result is cached"],a:1,e:"Reasoning errors need a changed decision context — validation, a check step, better descriptions — not repetition of the same inputs."},
+{d:4,q:"An API returns 503. The correct handling is:",o:["Fail the run and report to the user","Retry with exponential backoff and a bounded attempt count, then escalate","Retry immediately in a tight loop","Switch to a different model"],a:1,e:"A transient service failure is the canonical retryable tool error. Backoff avoids compounding load; the cap prevents an unbounded loop."},
+{d:4,q:"Before adding automatic retry to a tool, what must you establish?",o:["That the tool is fast enough to retry","Whether the action is idempotent","That the model understands retries","The tool's error-rate baseline"],a:1,e:"Retrying a non-idempotent action can send two emails or take two payments. Idempotency is the precondition for safe automatic retry."},
+{d:4,q:"What is the essential trade-off in context compaction?",o:["Latency against accuracy","It is lossy, so you must choose deliberately what survives summarisation","It only works on recent turns","It requires an external store"],a:1,e:"Compaction trades fidelity for room. Deciding what must survive verbatim — decisions, constraints, identifiers — is the design work."},
+{d:4,q:"A workflow routes high-value approvals to a human, who receives only the agent's one-line recommendation. What is wrong?",o:["Nothing — a human is in the loop","The human lacks the information to meaningfully challenge the recommendation, so the control is nominal","The approval should be automated","The recommendation should be longer"],a:1,e:"Human-in-the-loop design is about what the reviewer can see and verify. An approver without grounds to disagree is a rubber stamp, not a control."},
+{d:4,q:"An eval suite reports a 94% average pass rate; production shows serious failures within two weeks. The most likely blind spot is:",o:["Temperature was too high during evaluation","The average conceals a small set of high-impact failures","Too few test cases","The model needs fine-tuning"],a:1,e:"A healthy mean can hide the few failures that carry the greatest operational or regulatory weight. Severity weighting and per-category breakdowns surface them."},
+{d:4,q:"You are designing evals for a regulated workflow. How should scoring be structured?",o:["One overall accuracy percentage","Per-category scores with severity weighting, so critical failures cannot be averaged away","Pass/fail on the full suite","Latency and accuracy combined into a single index"],a:1,e:"Aggregation choices determine what the suite can detect. Weighting by consequence keeps rare, severe failures visible."},
+{d:4,q:"Session continuity for an agent across restarts is achieved by:",o:["Keeping the process alive","Re-establishing context from persisted configuration and state at session start","Increasing the context window","Caching the previous conversation"],a:1,e:"Nothing is remembered between sessions; it is rebuilt. That is why durable context lives in files and stores rather than in prior conversation."},
+{d:4,q:"For production observability of an LLM-backed feature, which set matters most?",o:["Request count and uptime","Per-call latency, token spend, error class, and output-validation failure rate","CPU and memory utilisation","The number of users"],a:1,e:"These are the dimensions that actually degrade: cost drift, latency creep, and the error and validation classes that reveal where the system fails."},
+{d:4,q:"A RAG retrieval step returns nothing for a user's question. What is the correct behaviour?",o:["Answer from the model's own knowledge","State that no supporting material was found rather than answering unsupported","Retry the retrieval with the same query","Return the closest match regardless of relevance"],a:1,e:"Graceful degradation here means declining to answer rather than silently abandoning grounding — the failure mode RAG exists to prevent."},
+{d:4,q:"An agent's cost per run has tripled over a month with no code change. The most probable cause to investigate first is:",o:["Model price changes","Growth in context size per call — accumulated instructions, tool definitions, or retrieved material","Increased user numbers","Network latency"],a:1,e:"Context tends to accrete: more tools, longer standing instructions, larger retrievals. Per-call token growth is the usual explanation for silent cost drift."}
+];
+const DOMS=["Agentic architecture & orchestration","Claude Code configuration & workflows","Prompt engineering & structured output","Tool design & MCP integration","Context management & reliability"];
+const LET=["A","B","C","D"];
+let S={i:0,ans:{},flags:{},left:120*60,started:0,done:0,filter:"all"};
+const $=i=>document.getElementById(i);
+
+(function(){const c=DOMS.map((d,i)=>[d,Q.filter(q=>q.d===i).length]);
+$("weights").innerHTML=c.map(([d,n])=>`<div class="row"><span class="lbl">${d}</span><span class="track"><i style="width:${n/70*100}%"></i></span><span class="pct">${n} q</span></div>`).join("");})();
+
+function fmt(s){const m=Math.floor(s/60);return String(m).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+let tick=null;
+function startExam(timed){S.started=1;S.timed=timed;$("start").style.display="none";$("exam").style.display="block";
+ if(timed){tick=setInterval(()=>{S.left--;if(S.left<=0){clearInterval(tick);finish()}paintTimer()},1000)}
+ paintTimer();render();save()}
+function paintTimer(){const t=$("timer");if(!S.timed){t.textContent="untimed";t.className="";return}
+ t.textContent=fmt(Math.max(0,S.left));t.className=S.left<600?"low":""}
+
+function render(){const q=Q[S.i];
+ $("qnum").textContent="Question "+(S.i+1);$("qof").textContent="of 70";
+ $("qdom").textContent=DOMS[q.d];$("qtext").textContent=q.q;
+ $("progbar").style.width=(S.i+1)/70*100+"%";
+ $("opts").innerHTML=q.o.map((o,j)=>`<button class="opt${S.ans[S.i]===j?" on":""}" data-j="${j}"><b>${LET[j]}</b>${o}</button>`).join("");
+ $("opts").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.ans[S.i]=+b.dataset.j;render();save()});
+ $("flag").textContent=S.flags[S.i]?"Unflag":"Flag";
+ $("prev").disabled=S.i===0;$("next").textContent=S.i===69?"Last question":"Next";$("next").disabled=S.i===69;
+ const n=Object.keys(S.ans).length;$("ansCount").textContent=n+" of 70 answered"+(n<70?" — unanswered count as incorrect":"");
+ $("pills").innerHTML=Q.map((_,k)=>`<button class="pill${S.ans[k]!==undefined?" ans":""}${S.flags[k]?" flag":""}${k===S.i?" cur":""}" data-k="${k}">${k+1}</button>`).join("");
+ $("pills").querySelectorAll(".pill").forEach(b=>b.onclick=()=>{S.i=+b.dataset.k;render();save()});
+}
+$("go").onclick=()=>startExam(true);
+$("goUntimed").onclick=()=>startExam(false);
+$("prev").onclick=()=>{if(S.i>0){S.i--;render();save()}};
+$("next").onclick=()=>{if(S.i<69){S.i++;render();save()}};
+$("flag").onclick=()=>{S.flags[S.i]=!S.flags[S.i];render();save()};
+$("submit").onclick=()=>{const n=Object.keys(S.ans).length;if(n<70&&!window.__c){window.__c=1;$("submit").textContent="Submit anyway ("+(70-n)+" blank)";return}finish()};
+
+function finish(){if(tick)clearInterval(tick);S.done=1;$("exam").style.display="none";$("result").style.display="block";
+ let right=0;const per=DOMS.map(()=>[0,0]);
+ Q.forEach((q,k)=>{per[q.d][1]++;if(S.ans[k]===q.a){right++;per[q.d][0]++}});
+ const scaled=Math.round(100+(right/70)*900);
+ $("scaled").textContent=scaled;
+ $("raw").textContent=right+" of 70 correct ("+Math.round(right/70*100)+"%)";
+ const v=$("verdict");const pass=scaled>=720;
+ v.textContent=pass?"Pass — above 720":"Below 720";v.className="v "+(pass?"pass":"fail");
+ $("domains").innerHTML=per.map(([c,t],i)=>{const p=Math.round(c/t*100);
+  return `<div class="row"><span class="lbl">${DOMS[i]}</span><span class="track"><i class="${p<70?"weak":""}" style="width:${p}%"></i></span><span class="pct">${c}/${t}</span></div>`}).join("");
+ paintReview();save()}
+
+function paintReview(){const only=S.filter==="wrong";
+ $("review").innerHTML=Q.map((q,k)=>{const got=S.ans[k],ok=got===q.a;if(only&&ok)return"";
+  return `<div class="rev"><div><span class="tag ${ok?"ok":"no"}">${ok?"Correct":got===undefined?"Blank":"Incorrect"}</span><span class="muted" style="font-size:13px">Q${k+1} · ${DOMS[q.d]}</span></div>
+  <p class="qtext" style="font-size:15px;margin:10px 0 8px">${q.q}</p>
+  <p class="ansline"><b style="font-weight:500">Answer:</b> ${LET[q.a]} — ${q.o[q.a]}</p>
+  ${got!==undefined&&!ok?`<p class="ansline muted">You chose ${LET[got]} — ${q.o[got]}</p>`:""}
+  <p class="exp">${q.e}</p></div>`}).join("")||`<div class="card muted">Nothing incorrect to show.</div>`}
+$("showAll").onclick=()=>{S.filter="all";$("showAll").className="primary";$("showWrong").className="";paintReview()};
+$("showWrong").onclick=()=>{S.filter="wrong";$("showWrong").className="primary";$("showAll").className="";paintReview()};
+$("restart").onclick=()=>{S={i:0,ans:{},flags:{},left:120*60,started:0,done:0,filter:"all"};window.__c=0;
+ $("result").style.display="none";$("start").style.display="block";$("submit").textContent="Submit exam";save()};
+
+function save(){try{window.claude?.hot?.snapshot(()=>S)}catch(e){}}
+function boot(d){if(d&&d.started){S=Object.assign(S,d);if(S.done){finish()}else{startExam(S.timed)}}}
+try{window.claude?.hot?.ready?window.claude.hot.ready(boot):0}catch(e){}
+</script>
+</body>
+</html>

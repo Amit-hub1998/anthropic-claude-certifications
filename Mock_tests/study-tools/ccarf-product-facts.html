@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCAR-F Product Facts</title>
+<meta name="claude:search" content="A study reference sheet of Claude Code and MCP product specifics for the Claude Certified Architect Foundations exam. Covers every CLI flag, the five permission modes, SKILL.md and slash command frontmatter fields, the CLAUDE.md memory hierarchy and rules files, session continue resume and fork behaviour, MCP resources versus tools, and a list of invented option names that appear as exam distractors. Written as a printable cram sheet for the factual recall layer of the exam.">
+<style>
+:root{--bg:#faf9f7;--card:#fff;--ink:#1a1a18;--dim:#6b6b66;--line:#e2e0da;--ok:#1d9e75;--okbg:#e1f5ee;--bad:#a32d2d;--badbg:#fcebeb;--warn:#854f0b;--warnbg:#faeeda;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1a18;--card:#242422;--ink:#ecebe6;--dim:#9c9a92;--line:#383834;--ok:#5dcaa5;--okbg:#085041;--bad:#f09595;--badbg:#501313;--warn:#fac775;--warnbg:#412402}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:26px;font-weight:500;margin:0 0 6px}
+h2{font-size:19px;font-weight:500;margin:0 0 14px;scroll-margin-top:20px}
+h3{font-size:15px;font-weight:500;margin:22px 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 4px}
+th{text-align:left;font-weight:500;color:var(--dim);border-bottom:1px solid var(--line);padding:7px 8px 7px 0;font-size:13px}
+td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+code{font-family:var(--mono);font-size:13px;background:var(--bg);padding:1px 5px;border-radius:4px;white-space:nowrap}
+.card code{background:var(--bg)}
+p{margin:0 0 12px}
+.muted{color:var(--dim)}
+ul{margin:0 0 12px;padding-left:20px}
+li{margin-bottom:5px}
+.flag{white-space:nowrap;font-family:var(--mono);font-size:13px}
+.note{border-left:3px solid var(--warn);background:var(--warnbg);padding:10px 14px;border-radius:0 6px 6px 0;margin:14px 0;font-size:14px}
+.kill{border-left:3px solid var(--bad);background:var(--badbg);padding:10px 14px;border-radius:0 6px 6px 0;margin:14px 0;font-size:14px}
+.win{border-left:3px solid var(--ok);background:var(--okbg);padding:10px 14px;border-radius:0 6px 6px 0;margin:14px 0;font-size:14px}
+nav a{display:inline-block;margin:0 14px 7px 0;font-size:14px;color:var(--dim);text-decoration:none;border-bottom:1px solid var(--line)}
+nav a:hover{color:var(--ink)}
+@media print{body{background:#fff}.card{break-inside:avoid;border:1px solid #ccc}nav{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>CCAR-F product facts</h1>
+<p class="muted">The recall layer — flags, frontmatter keys, modes, contracts. Verified against the official Claude Code docs, December 2026.</p>
+
+<div class="card">
+<nav>
+<a href="#cli">CLI flags</a><a href="#perm">Permission modes</a><a href="#skills">Skills frontmatter</a><a href="#memory">Memory hierarchy</a><a href="#sessions">Sessions</a><a href="#mcp">MCP contracts</a><a href="#fake">Invented options</a>
+</nav>
+<p style="margin:10px 0 0;font-size:14px" class="muted">Your D3 score was 33%. Read this top to bottom once, then drill. The last section is the highest-value one — it lists option names that sound real and are not.</p>
+</div>
+
+<div class="card" id="cli">
+<h2>1 · CLI flags</h2>
+
+<h3>Execution</h3>
+<table>
+<tr><th>Flag</th><th>What it does</th></tr>
+<tr><td class="flag">-p, --print</td><td>Non-interactive mode. Runs the prompt, prints to stdout, exits. <b style="font-weight:500">This is headless mode</b> — what CI pipelines need.</td></tr>
+<tr><td class="flag">--output-format</td><td><code>text</code>, <code>json</code>, <code>stream-json</code>. Print mode only.</td></tr>
+<tr><td class="flag">--input-format</td><td><code>text</code>, <code>stream-json</code>. Print mode only.</td></tr>
+<tr><td class="flag">--json-schema</td><td>Validated JSON output matching a schema. Print mode only.</td></tr>
+<tr><td class="flag">--max-turns</td><td>Cap agentic turns. Print mode only. No limit by default.</td></tr>
+<tr><td class="flag">--max-budget-usd</td><td>Stop once estimated spend hits the cap. Print mode only. Subagent spend counts.</td></tr>
+<tr><td class="flag">--bare</td><td>Skips auto-discovery of hooks, skills, commands, subagents, MCP servers and CLAUDE.md. <b style="font-weight:500">Recommended for CI</b> — faster startup.</td></tr>
+<tr><td class="flag">--bg, --background</td><td>Run as a background agent. <b style="font-weight:500">Cannot be combined with -p.</b></td></tr>
+<tr><td class="flag">--exec</td><td>Run a shell command as a background job instead of a Claude session. Use with <code>--bg</code>.</td></tr>
+</table>
+
+<h3>Sessions</h3>
+<table>
+<tr><th>Flag</th><th>What it does</th></tr>
+<tr><td class="flag">-c, --continue</td><td>Loads the most recent conversation <b style="font-weight:500">in the current directory</b>. Skips sessions created with <code>-p</code> or the Agent SDK — unless you use <code>claude -p --continue</code>, which includes them.</td></tr>
+<tr><td class="flag">-r, --resume &lt;session&gt;</td><td>Resume by session <b style="font-weight:500">ID or name</b>, or open the picker.</td></tr>
+<tr><td class="flag">--fork-session</td><td>When resuming, create a <b style="font-weight:500">new session ID</b> instead of reusing the original. Use with <code>--resume</code> or <code>--continue</code>.</td></tr>
+<tr><td class="flag">--from-pr</td><td>Session picker filtered to sessions linked to a pull request.</td></tr>
+<tr><td class="flag">--allow-account-switch</td><td>Fixes <code>-p --resume/--continue</code> failing with "This session was started with".</td></tr>
+</table>
+
+<h3>Permissions &amp; tools</h3>
+<table>
+<tr><th>Flag</th><th>What it does</th></tr>
+<tr><td class="flag">--permission-mode</td><td>Start in a named mode. See section 2.</td></tr>
+<tr><td class="flag">--dangerously-skip-permissions</td><td>Exactly equivalent to <code>--permission-mode bypassPermissions</code>.</td></tr>
+<tr><td class="flag">--allowedTools</td><td>Tools that run <b style="font-weight:500">without prompting</b>. Grants, does not restrict.</td></tr>
+<tr><td class="flag">--disallowedTools</td><td>Deny rules. A bare tool name removes it from context entirely; a scoped rule like <code>Bash(rm *)</code> leaves the tool and denies matching calls.</td></tr>
+<tr><td class="flag">--tools</td><td>Use this to <b style="font-weight:500">restrict</b> which tools are available (not <code>--allowedTools</code>).</td></tr>
+<tr><td class="flag">--add-dir</td><td>Extra working directories. <b style="font-weight:500">Grants file access, not config discovery</b> — most <code>.claude/</code> configuration is not picked up from these.</td></tr>
+</table>
+
+<h3>Prompts, models, MCP</h3>
+<table>
+<tr><th>Flag</th><th>What it does</th></tr>
+<tr><td class="flag">--append-system-prompt</td><td>Append text to the default system prompt. File variant: <code>--append-system-prompt-file</code>.</td></tr>
+<tr><td class="flag">--agents</td><td>Define subagents inline as JSON. With <code>--print</code> it can be a path to a JSON file.</td></tr>
+<tr><td class="flag">--model / --fallback-model</td><td>Set the model; fallback accepts a comma-separated chain tried in order.</td></tr>
+<tr><td class="flag">--effort</td><td><code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code>, <code>ultracode</code>.</td></tr>
+<tr><td class="flag">--mcp-config</td><td>Load MCP servers from JSON files or strings.</td></tr>
+<tr><td class="flag">--disable-slash-commands</td><td>Disable all skills and commands for the session.</td></tr>
+</table>
+
+<div class="note"><b style="font-weight:500">Exam-relevant gotcha:</b> <code>claude --help</code> does not list every flag. A flag's absence from help output does not mean it is unavailable.</div>
+</div>
+
+<div class="card" id="perm">
+<h2>2 · Permission modes</h2>
+<p>Five modes. Know what each runs <i>without asking</i>.</p>
+<table>
+<tr><th>Mode</th><th>Runs without a prompt</th><th>Best for</th></tr>
+<tr><td><code>default</code></td><td>File reads inside working directories, and actions such as starting a subagent</td><td>Sensitive work, unfamiliar code</td></tr>
+<tr><td><code>acceptEdits</code></td><td>Reads, <b style="font-weight:500">file edits</b>, and common filesystem commands (<code>mkdir</code>, <code>touch</code>, <code>mv</code>, <code>cp</code>)</td><td>Iterating on code you're reviewing; automated/CI edit workflows</td></tr>
+<tr><td><code>plan</code></td><td>Reads, plus commands the auto-mode classifier reviews and approves</td><td>Exploring a codebase before changing it</td></tr>
+<tr><td><code>auto</code></td><td>Everything, with background safety checks</td><td>Long tasks, reducing prompt fatigue</td></tr>
+<tr><td><code>bypassPermissions</code></td><td>Everything, with a few exceptions</td><td><b style="font-weight:500">Isolated containers and VMs only</b></td></tr>
+</table>
+<div class="win"><b style="font-weight:500">Two rules that decide questions:</b> deny rules block in <i>every</i> mode, <code>bypassPermissions</code> included. Allow rules have <i>no effect</i> in <code>bypassPermissions</code>.</div>
+<p class="muted" style="font-size:14px"><code>default</code> is also called Manual mode; the CLI accepts <code>manual</code> as an alias.</p>
+</div>
+
+<div class="card" id="skills">
+<h2>3 · Skills &amp; slash command frontmatter</h2>
+
+<h3>SKILL.md fields</h3>
+<table>
+<tr><th>Field</th><th>Required</th><th>What it does</th></tr>
+<tr><td><code>name</code></td><td>No</td><td>Command name in the <code>/</code> menu. Defaults to the directory name. Lowercase, digits, hyphens.</td></tr>
+<tr><td><code>description</code></td><td><b style="font-weight:500">Yes</b></td><td>What Claude uses to <b style="font-weight:500">decide when to apply the skill</b>. If a skill isn't triggering, this is why.</td></tr>
+<tr><td><code>argument-hint</code></td><td>No</td><td>Hint shown during autocomplete indicating expected arguments. <b style="font-weight:500">This is the answer to "how do I prompt for a required argument".</b></td></tr>
+<tr><td><code>allowed-tools</code></td><td>No</td><td>Tools usable <b style="font-weight:500">without asking</b> once the skill is invoked. Grants — it does not restrict.</td></tr>
+<tr><td><code>disallowed-tools</code></td><td>No</td><td>Tools denied while the skill is active.</td></tr>
+<tr><td><code>user-invocable</code></td><td>No</td><td><code>false</code> hides it from the <code>/</code> menu — only Claude invokes it.</td></tr>
+<tr><td><code>disable-model-invocation</code></td><td>No</td><td><code>true</code> stops Claude triggering it — user-only.</td></tr>
+<tr><td><code>model</code></td><td>No</td><td>Model override for this skill.</td></tr>
+</table>
+
+<div class="note"><b style="font-weight:500">Scope precedence:</b> project skills in <code>.claude/skills/</code> take precedence over user skills in <code>~/.claude/skills/</code> <b style="font-weight:500">when both have the same name</b>. To keep a personal variant alongside a project skill, give it a <b style="font-weight:500">different name</b> — there is no override flag.</div>
+
+<h3>Slash command body placeholders</h3>
+<ul>
+<li><code>$ARGUMENTS</code> — everything typed after the command name, as one string</li>
+<li><code>$1</code>, <code>$2</code> — positional arguments</li>
+<li><code>!`command`</code> — runs a shell command and inlines its output</li>
+<li><code>@file</code> — inlines a file</li>
+</ul>
+
+<h3>Skill vs command vs subagent</h3>
+<table>
+<tr><th>Artifact</th><th>Triggered by</th><th>Use for</th></tr>
+<tr><td>Skill</td><td>Claude, automatically, based on <code>description</code></td><td>Work that should apply on its own</td></tr>
+<tr><td>Slash command</td><td>The user, explicitly</td><td>A deliberate repeated procedure</td></tr>
+<tr><td>Subagent</td><td>Delegation, for context isolation</td><td>Work producing lots of low-value context</td></tr>
+</table>
+</div>
+
+<div class="card" id="memory">
+<h2>4 · Memory hierarchy</h2>
+<p>Load order — earlier entries load first, <b style="font-weight:500">more specific takes precedence</b>:</p>
+<table>
+<tr><th>#</th><th>What</th><th>Where</th></tr>
+<tr><td>1</td><td>Managed policy</td><td><code>/etc/claude-code/CLAUDE.md</code> (Linux/WSL)<br><code>/Library/Application Support/ClaudeCode/CLAUDE.md</code> (macOS)<br><code>C:\Program Files\ClaudeCode\CLAUDE.md</code> (Windows)</td></tr>
+<tr><td>2</td><td>User rules</td><td><code>~/.claude/rules/*.md</code></td></tr>
+<tr><td>3</td><td>User memory</td><td><code>~/.claude/CLAUDE.md</code></td></tr>
+<tr><td>4</td><td>Project rules</td><td><code>./.claude/rules/*.md</code></td></tr>
+<tr><td>5</td><td>Project memory</td><td><code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code></td></tr>
+<tr><td>6</td><td>Local memory</td><td><code>./CLAUDE.local.md</code> — personal, this project</td></tr>
+</table>
+
+<h3>Rules files — the one you missed</h3>
+<p><code>.claude/rules/*.md</code> and <code>.claude/CLAUDE.md</code> share the same priority. The difference is <b style="font-weight:500">conditional loading</b>:</p>
+<ul>
+<li>A rule file <b style="font-weight:500">without</b> a <code>paths</code> frontmatter field loads at launch, always</li>
+<li>A rule file <b style="font-weight:500">with</b> <code>paths</code> glob patterns loads only when matching files are involved</li>
+</ul>
+<div class="win"><b style="font-weight:500">The decision rule:</b> conventions tied to a <i>directory</i> → a CLAUDE.md in that directory. Conventions tied to a <i>file pattern spread across directories</i> (e.g. <code>**/*.test.tsx</code>) → <code>.claude/rules/</code> with glob <code>paths</code>. CLAUDE.md files are directory-bound and cannot express that.</div>
+
+<h3>Auto memory</h3>
+<p class="muted" style="font-size:14px">Separate system: <code>~/.claude/projects/&lt;project&gt;/memory/MEMORY.md</code>, Claude's own notes, first ~200 lines / 25 KB loaded. Not part of the CLAUDE.md concatenation.</p>
+
+<div class="kill"><b style="font-weight:500">Never commit secrets to CLAUDE.md.</b> It is source read by everyone with repo access and loaded into context every turn.</div>
+</div>
+
+<div class="card" id="sessions">
+<h2>5 · Sessions: continue, resume, fork, restart</h2>
+<table>
+<tr><th>Situation</th><th>Right move</th></tr>
+<tr><td>Carry on where you left off, same directory</td><td><code>claude --continue</code></td></tr>
+<tr><td>Return to a specific earlier session</td><td><code>claude --resume &lt;id or name&gt;</code></td></tr>
+<tr><td>Explore two divergent approaches from one baseline</td><td><code>--fork-session</code> — creates independent branches from a shared point</td></tr>
+<tr><td><b style="font-weight:500">Prior tool results are stale</b> (files changed, schema migrated, deps updated)</td><td><b style="font-weight:500">Start a new session with an injected structured summary</b> — do not resume</td></tr>
+</table>
+<div class="win"><b style="font-weight:500">The principle you got wrong twice:</b> <code>--resume</code> is right when prior context is <i>still valid</i>. When significant state has changed, the old session's tool results reference code that no longer exists and the model reasons from stale facts. A fresh session plus a summary of key findings is more reliable. <code>/compact</code> doesn't help — it just compresses the stale data.</div>
+</div>
+
+<div class="card" id="mcp">
+<h2>6 · MCP contracts</h2>
+
+<h3>Resources vs Tools</h3>
+<table>
+<tr><th></th><th>What it is</th></tr>
+<tr><td><b style="font-weight:500">Resource</b></td><td>A <b style="font-weight:500">content catalog entry</b> — tells the agent what data exists (issue summaries, docs pages, a schema) so it can choose what to request without blind exploratory calls</td></tr>
+<tr><td><b style="font-weight:500">Tool</b></td><td>A <b style="font-weight:500">parameterised operation</b> — takes parameters, executes logic, returns results</td></tr>
+</table>
+<p class="muted" style="font-size:14px">Resources are not "read-only tools". Browsing resources first is how an agent avoids calling a tool with wrong parameters.</p>
+
+<h3>The error contract</h3>
+<table>
+<tr><th>Response</th><th>Means</th><th>Agent should</th></tr>
+<tr><td><code>isError: false</code> + empty content</td><td>Query succeeded, no records exist</td><td><b style="font-weight:500">Not retry</b> — this is a valid answer</td></tr>
+<tr><td><code>isError: true</code> + <code>errorCategory</code></td><td>The call failed — e.g. permission</td><td>Escalate or rotate credentials; retry won't help for permission</td></tr>
+</table>
+<div class="kill">Collapsing both into <code>isError: true</code> makes agents retry successful queries and give up on fixable access errors. The distinction drives recovery logic.</div>
+
+<h3>Tool descriptions drive selection</h3>
+<p>When Claude keeps picking the wrong tool among similar ones, <b style="font-weight:500">the description is the fix</b> — state when the tool applies and when it does not. A system prompt instruction telling Claude which to prefer is fragile by comparison.</p>
+</div>
+
+<div class="card" id="fake">
+<h2>7 · Invented options that appear as distractors</h2>
+<p>These sound plausible and <b style="font-weight:500">do not exist</b>. Every one appeared as a wrong answer you picked.</p>
+<table>
+<tr><th>Not real</th><th>The real thing</th></tr>
+<tr><td><code>required-args:</code> in SKILL.md</td><td><code>argument-hint:</code></td></tr>
+<tr><td><code>validate-args:</code>, <code>min-args:</code></td><td>Not valid frontmatter at all</td></tr>
+<tr><td><code>override: true</code> for skill precedence</td><td>No such key — use a different skill name</td></tr>
+<tr><td><code>CLAUDE_HEADLESS=true</code> env var</td><td><code>claude -p</code></td></tr>
+<tr><td><code>--batch</code> flag</td><td>Does not exist</td></tr>
+<tr><td>Username-based conditionals in frontmatter</td><td>Not a feature</td></tr>
+</table>
+<div class="note"><b style="font-weight:500">Pattern to internalise:</b> when an option names a config key or flag you have not actually seen in the docs, treat that as evidence against it. The exam builds distractors out of plausible-sounding invented names, and this is where you lost most of D3.</div>
+</div>
+
+<div class="card">
+<h2>Study order</h2>
+<ol>
+<li>Section 7 first — the invented options. Fastest marks.</li>
+<li>Section 1 CLI flags, focusing on which are <b style="font-weight:500">print-mode only</b>.</li>
+<li>Section 2 permission modes — five rows, memorise them.</li>
+<li>Section 4 memory hierarchy — specifically rules vs CLAUDE.md.</li>
+<li>Sections 3, 5, 6 — frontmatter, sessions, MCP contracts.</li>
+</ol>
+<p class="muted" style="font-size:14px">Then drill. Verify anything version-specific against the live docs at code.claude.com/docs before the exam — this reflects December 2026.</p>
+</div>
+
+</div>
+</body>
+</html>

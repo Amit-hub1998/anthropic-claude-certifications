@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D4 Drill</title>
+<meta name="claude:search" content="A focused 30-question practice drill on prompt engineering and structured output for the Claude Certified Architect Foundations exam. Scenario questions on tool_choice modes, tool_use schemas, schema versus semantic validation, nullable fields, enum extensibility, validation retry loops, few-shot design and self-review bias. Scored with a breakdown by topic and a check for over-engineering bias, where the answer chosen builds extra machinery instead of using a built-in mechanism.">
+<style>
+:root{--bg:#faf9f7;--card:#fff;--ink:#1a1a18;--dim:#6b6b66;--line:#e2e0da;--accent:#1d9e75;--accentbg:#e1f5ee;--bad:#a32d2d;--badbg:#fcebeb;--sel:#e6f1fb;--selline:#378add;--warn:#854f0b;--warnbg:#faeeda}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1a18;--card:#242422;--ink:#ecebe6;--dim:#9c9a92;--line:#383834;--accent:#5dcaa5;--accentbg:#085041;--bad:#f09595;--badbg:#501313;--sel:#042c53;--selline:#85b7eb;--warn:#fac775;--warnbg:#412402}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:780px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;font-weight:500;margin:0 0 4px}
+h2{font-size:18px;font-weight:500;margin:0 0 12px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 18px}
+button:hover{border-color:var(--dim)}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+.muted{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.warnbox{border-left:3px solid var(--warn);background:var(--warnbg);padding:12px 15px;border-radius:0 6px 6px 0;margin:14px 0;font-size:14px}
+</style>
+<section id="start">
+  <h1>D4 drill</h1>
+  <p class="muted">Prompt engineering &amp; structured output — 30 questions.</p>
+  <div class="card">
+    <p>Your weakest domain at 58%. This drills only D4, weighted to your actual miss pattern: <code>tool_choice</code>, schemas, validation retry, few-shot design, and self-review.</p>
+    <div class="warnbox"><b style="font-weight:500">Watch for one thing.</b> Four of your five D4 misses were the same error: choosing extra machinery — a regex layer, a classifier, a router, fine-tuning — when a built-in mechanism existed. Several questions here are built so the elaborate option is wrong. The results page counts how often you took it.</div>
+    <p class="muted" style="font-size:14px">Options shuffle each attempt. My questions against the published blueprint — pattern practice, not coverage.</p>
+    <button class="primary" id="go">Start drill</button>
+  </div>
+</section>
+
+<style>
+#exam{display:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:20px}
+.prog i{display:block;height:100%;background:var(--accent);width:0}
+.dom{display:inline-block;font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-bottom:12px}
+.qtext{font-size:17px;margin:0 0 18px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.opt:hover{border-color:var(--dim)}
+.opt.on{background:var(--sel);border-color:var(--selline)}
+.opt b{font-weight:500;margin-right:8px;color:var(--dim)}
+.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.nav .sp{flex:1}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:20px}
+.pill{width:30px;height:30px;padding:0;font-size:12px;border-radius:6px}
+.pill.ans{background:var(--accentbg);border-color:var(--accent)}
+.pill.cur{outline:2px solid var(--selline);outline-offset:1px}
+</style>
+<section id="exam">
+  <div class="bar">
+    <div><span id="qnum" style="font-weight:500"></span> <span class="muted">of 30</span></div>
+    <div class="muted" id="ansCount" style="font-size:14px"></div>
+  </div>
+  <div class="prog"><i id="progbar"></i></div>
+  <div class="card">
+    <span class="dom" id="qdom"></span>
+    <p class="qtext" id="qtext"></p>
+    <div id="opts"></div>
+    <div class="nav">
+      <button id="prev">Previous</button>
+      <span class="sp"></span>
+      <button id="next" class="primary">Next</button>
+    </div>
+  </div>
+  <div class="pills" id="pills"></div>
+  <div style="margin-top:20px"><button id="submit">Submit</button></div>
+</section>
+
+<style>
+#result{display:none}
+.score{text-align:center;padding:26px 20px}
+.score .n{font-size:48px;font-weight:500;line-height:1}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:14px}
+.row .lbl{flex:0 0 44%}
+.row .track{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.row .track i{display:block;height:100%;background:var(--accent)}
+.row .track i.weak{background:var(--bad)}
+.row .pct{flex:0 0 46px;text-align:right}
+.rev{border-top:1px solid var(--line);padding:18px 0}
+.tag{font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;margin-right:8px}
+.tag.ok{background:var(--accentbg);color:var(--accent)}
+.tag.no{background:var(--badbg);color:var(--bad)}
+.ropt{font-size:14px;padding:8px 12px;margin:0 0 5px;border:1px solid var(--line);border-radius:6px;display:flex;gap:9px;align-items:flex-start}
+.ropt .k{font-weight:500;color:var(--dim)}
+.ropt .m{margin-left:auto;font-size:12px;font-weight:500;white-space:nowrap}
+.ropt.right{background:var(--accentbg);border-color:var(--accent)}
+.ropt.right .k,.ropt.right .m{color:var(--accent)}
+.ropt.chose{background:var(--badbg);border-color:var(--bad)}
+.ropt.chose .k,.ropt.chose .m{color:var(--bad)}
+.exp{font-size:14px;color:var(--dim);margin:8px 0 0;padding-left:12px;border-left:2px solid var(--line)}
+</style>
+<section id="result">
+  <div class="card score"><div class="n" id="scaled"></div><div class="muted" id="raw"></div></div>
+  <div class="card">
+    <h2>By topic</h2>
+    <div id="topics"></div>
+    <div id="bias" style="font-size:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"></div>
+  </div>
+  <div class="card">
+    <div class="nav" style="margin:0">
+      <button id="showAll" class="primary">All</button>
+      <button id="showWrong">Incorrect only</button>
+      <span class="sp"></span>
+      <button id="restart">Retake</button>
+    </div>
+  </div>
+  <div id="review"></div>
+</section>
+
+</div>
+<script>
+const T=["tool_choice","Structured output","Validation & retry","Few-shot design","Review & bias"];
+const Q=[
+{t:0,x:1,q:"A document-analysis subagent handles mixed inputs: some are PDFs needing parse_pdf, some are plain-text snippets needing no tool. It is configured with tool_choice \"any\", and 18% of plain-text inputs get routed through parse_pdf, returning garbage. What is the fix?",o:["Force tool_choice to parse_pdf so parsing behaviour is at least deterministic across all inputs","Set tool_choice to \"auto\" so the model can respond directly when no tool applies","Keep \"any\" and add a preprocessing stage that strips plain-text inputs out before dispatch","Add more few-shot examples of plain-text inputs to the subagent's prompt"],a:1,e:"\"any\" forces at least one tool call on every input, which is the bug. \"auto\" lets the model call nothing when nothing applies. A preprocessing stage fixes the symptom at the wrong layer; few-shot cannot override a hard API constraint."},
+{t:0,x:1,q:"A pipeline handles six document types, each with its own extraction tool. The type is already known from the intake folder that routed the document, yet the caller sends all six tools with tool_choice \"auto\" and the model picks wrong 9% of the time. What is the best fix?",o:["Force tool_choice to the named extractor for that type, since routing already determined it","Set tool_choice to \"any\" so the model is at least required to call an extraction tool","Merge the six extractors into one tool with a combined schema covering every type","Keep \"auto\" and add a classification step that analyses the document before extraction to confirm the type"],a:0,e:"When upstream logic already determined the tool, force it by name and remove the decision entirely. \"any\" still lets it pick wrong among six. Merging creates a bloated schema and discards the routing information you already hold."},
+{t:0,x:0,q:"A document-analysis subagent must always call classify_document before any field extraction, because the extraction schema depends on the detected type. A prompt instruction is skipped in 9% of runs. The required first step is always the same. What is the best fix?",o:["Strengthen the system prompt with an emphatic instruction plus two worked examples of correct ordering","Add an interception hook that inspects every extraction call and blocks it when no classification has run","Force tool_choice to the named classify_document tool on the opening turn","Set tool_choice to \"any\" so the subagent is required to use some tool on its first turn"],a:2,e:"A fixed, invariant first step is exactly what a forced named tool_choice is for — it guarantees ordering at the API level. A hook would work but is heavier machinery for a single fixed ordering. The prompt approach is what already failed."},
+{t:0,x:1,q:"A synthesis subagent is initialised with all 18 tools shared across the system. In 22% of runs it fires a fresh web_search instead of using findings the coordinator already passed it, adding 6–9s latency. What is the most effective fix?",o:["Add a system-prompt line instructing it never to call web_search or parse_pdf itself","Restrict the subagent to the tools its role actually needs, so search and parse tools are not options","Force tool_choice to \"any\" so it commits to exactly one deliberate call per turn","Increase its context window so all prior findings fit and it stops re-fetching them"],a:1,e:"Over-provisioning degrades selection. Removing the wrong options entirely is the governing fix. The 22% figure is itself proof that prompt-only guardrails leak, and context size is irrelevant since the findings already fit."},
+{t:0,x:0,q:"What does tool_choice \"any\" actually guarantee?",o:["That the model calls at least one tool, but not which one","That the model calls every available tool at least once","That the model calls the most relevant tool for the input","That the model may call a tool or answer directly"],a:0,e:"\"any\" compels a call without constraining which. That is why it is almost always a distractor: it is rarely what a scenario actually needs, and with mixed inputs it forces calls on input needing none."},
+
+{t:1,x:1,q:"8% of extraction responses fail JSON.parse() because the model wraps output in markdown fences or prepends \"Here is the extracted data:\". Prompt tweaks reduced but did not eliminate it. What is the most reliable fix?",o:["Post-process every response with a regex that strips fences and leading prose before parsing","Define the target structure as a tool input_schema, force that tool, and read JSON from the tool_use block","Add a stern system-prompt line forbidding markdown and set temperature to 0","Lower max_tokens so there is no room for explanatory prose around the object"],a:1,e:"tool_use with a schema returns a validated object in a structured block, removing formatting failure as a category. Regex is brittle and breaks on unexpected wrappers; prompt plus temperature still relies on the model formatting free text; capping tokens truncates valid JSON."},
+{t:1,x:1,q:"After migrating to tool_use with a strict JSON schema, parse failures hit zero. But reconciliation shows 6% of invoices have line items that do not sum to the stated total. What does this reveal?",o:["The schema is misconfigured — adding \"additionalProperties\": false will force the line items to reconcile with the total","max_tokens is too low, so some line items are omitted; raising it will make the totals agree","Schema enforcement removes syntax and type errors but not semantic ones, so a downstream arithmetic check must flag or retry","tool_choice should be \"auto\" rather than forced, so the model can self-correct the arithmetic before returning"],a:2,e:"A schema guarantees structure and type, never truth. Arithmetic invariants need a business-rule validation step. additionalProperties is a structural constraint that cannot express a sum; truncation would cause parse or completeness failures, not silent miscalculation."},
+{t:1,x:0,q:"For documents with no purchase-order number, the model invents plausible PO numbers 11% of the time rather than signalling absence. What is the best schema-level fix?",o:["Add a required confidence float to every field so downstream code can discard low-confidence PO numbers","Make po_number nullable and instruct the model to return null when the value is absent from the source","Switch tool_choice to \"auto\" so it can decline to call the extraction tool when the PO is missing","Add a few-shot example containing a correctly formatted PO number to anchor the expected pattern"],a:1,e:"Fabrication happens because a required non-null field leaves no sanctioned way to say \"not present\". Nullability gives one. Confidence scores filter after the fact rather than preventing it; \"auto\" risks skipping extraction on otherwise-complete documents."},
+{t:1,x:0,q:"A document_type enum has six known values. A vendor starts sending \"credit memo\" documents, and the model force-fits them to \"invoice\", corrupting routing. What is the best design change?",o:["Remove the enum constraint entirely and let the model emit free text for document_type","Add an \"other\" enum value plus an optional free-text detail field capturing novel types verbatim","Add every conceivable document type to the enum so nothing falls outside it in future","Run a fine-tuned document-type classifier before extraction to assign the type"],a:1,e:"Design enums for extensibility: an escape value plus a detail field surfaces novel categories instead of silently miscategorising them, while keeping the controlled vocabulary. Dropping the enum sacrifices validation; enumerating everything is impossible to complete."},
+{t:1,x:1,q:"A CI gate greps Claude Code's stdout for \"CRITICAL\" to fail the build, but the phrasing varies — \"severe issue\", \"major bug\", \"critical defect\". What is the most effective fix?",o:["Add a post-processing library with a synonym dictionary that normalises severity wording before the grep runs","Instruct the prompt to always use the exact word CRITICAL and keep grepping stdout for it","Run with --output-format json and a --json-schema so findings are typed fields the gate reads deterministically","Set temperature to 0 so the phrasing of severe findings stays stable between runs"],a:2,e:"CI consumers need machine-parseable output, not parsed prose. A synonym dictionary always lags new phrasings; a prompt instruction gives no guarantee; temperature 0 still produces prose rather than a stable schema."},
+{t:1,x:0,q:"A schema-validated extraction returns a field whose value is clearly invented but structurally valid. What is the general principle?",o:["Schema validity is evidence of correctness, so the issue must lie in the schema definition","Schema validity constrains shape only — grounded fields need checking against their source","Lowering temperature will eliminate invented values in schema-constrained output","Invented values indicate the model needs fine-tuning on the domain"],a:1,e:"A validator passing is not evidence of truth. Any field that must correspond to source data needs verification against that source; the schema cannot do it."},
+{t:1,x:0,q:"A team needs the same prompt to produce consistently structured output across thousands of runs, and is debating prose instructions versus an example. What works best?",o:["A detailed prose description of every field and its formatting rules","A worked example of the exact structure, plus brief semantics for each field","A longer system prompt repeating the formatting requirement several times","Raising temperature so the model explores more formatting options"],a:1,e:"Concrete structure communicates shape far better than description. An example pins the format; prose leaves it open to interpretation. Repetition does not fix ambiguity, and higher temperature increases variance."},
+
+{t:2,x:0,q:"Extractions pass the schema but sometimes violate a business rule (invoice_date later than due_date). The current recovery re-runs the identical prompt; 40% of retries still fail. What is the most effective retry strategy?",o:["Re-run the identical prompt up to five times and accept the first result that passes the rule","Append the failed extraction and its specific validation errors to a follow-up message, asking for correction of only the offending fields","Lower temperature to 0 and re-run the original prompt from scratch exactly once more","Move the violating records to the Batch API and reprocess them overnight"],a:1,e:"Feeding back the failed output plus the exact errors gives the model information it did not have. Re-running identically provides none and mostly reproduces the same error. The Batch API is for latency-tolerant volume, not corrective loops."},
+{t:2,x:0,q:"On scanned documents where the tax ID is physically cut off at the page edge, a validation-retry loop runs five times and still fails, burning tokens each attempt. What is the correct understanding?",o:["Raising the retry ceiling from five to ten will eventually recover the cut-off value","Retries repair format and structure but cannot recover data absent from the source — detect the gap, return null, route to human review","Enabling extended thinking will let the model reason more deeply and reconstruct the missing ID","Switching tool_choice will let it select a different extraction tool that can locate the value"],a:1,e:"A retry loop cannot conjure information that was never in the input. Recognising absence and escalating is the correct terminal behaviour, and it stops the wasteful spend."},
+{t:2,x:1,q:"A 50,000-document batch completes with 300 errors. The team must reprocess only the failures and match every result back to its source. What is the correct approach?",o:["Resubmit the entire batch, since batches are atomic and cannot be partially reprocessed","Rely on result ordering, since the Batch API guarantees output order matches input order","Give each request a custom_id for its source document, then submit a new batch of only the 300 failures","Convert the 300 failures to synchronous calls and align results by response timestamp"],a:2,e:"custom_id is the caller-supplied correlation key, and it exists precisely because result ordering is not guaranteed. Resubmitting all 50,000 wastes cost; timestamp matching is fragile and unnecessary."},
+{t:2,x:1,q:"A manager proposes moving two workflows to the Message Batches API for its 50% cost saving: a blocking pre-merge check developers wait on, and an overnight technical-debt report. How should you evaluate this?",o:["Switch both, adding status polling to check for completion on the pre-merge check","Use batch processing for the overnight report only; keep real-time calls for the blocking pre-merge check","Switch both, since the cost saving outweighs the latency difference in CI","Keep both real-time, since batch results cannot be correlated back to their requests"],a:1,e:"Batch processing has no guaranteed latency SLA and can take hours, which rules out anything a developer waits on, while being ideal for overnight work. Polling is not acceptable for a blocking workflow; correlation is a solved problem via custom_id."},
+{t:2,x:0,q:"An extraction system's first pass fails validation on 18% of invoices because currency is returned as \"US Dollars\" instead of \"USD\". A retry loop drops failures to 2%, and those remaining have genuinely ambiguous or missing currency in the source. How should the persistent 2% be handled?",o:["Apply a default currency code of USD to all remaining failures so the batch completes","Mark them with a review flag and low confidence, routing them to a manual queue rather than auto-processing","Continue retrying the 2% with a higher retry ceiling until the values resolve","Drop the 2% from the output entirely so downstream systems only receive validated records"],a:1,e:"When retries stop helping, the problem is the input. Defaulting fabricates a value that looks authoritative and corrupts downstream data silently — the worst outcome in financial processing. Flag and route; automate the 98%."},
+
+{t:3,x:1,q:"An agent sometimes picks get_customer when lookup_order fits better, on ambiguous requests like \"I need help with my recent purchase\". You have decided to add few-shot examples. Which approach works best?",o:["Add many examples of clear-cut cases so the correct mapping is thoroughly reinforced","Add 4–6 examples targeting ambiguous scenarios, each showing why one tool was chosen over plausible alternatives","Group the examples by tool so they are easier for the model to scan and match against","Add explicit use-when and do-not-use-when guidelines covering the ambiguous cases in each tool's description"],a:1,e:"Examples must target the failure boundary — clear cases already work, so examples of them reinforce nothing. Comparative reasoning teaches the decision process. Note the last option is good engineering but is not few-shot, and the question stipulated few-shot."},
+{t:3,x:1,q:"A CI reviewer handles clear defects well but is inconsistent on genuinely ambiguous cases, such as whether a bare except: is acceptable in a one-off script versus a shared library. Enumerating every scenario is impractical. What is the best approach?",o:["Write an exhaustive list in CLAUDE.md of every code pattern the reviewer sees and its correct verdict","Add two to four few-shot examples of representative ambiguous cases, each with the reasoning for its verdict","Fine-tune a dedicated model on the team's full history of past review decisions","Lower the review bar so every borderline case is flagged and pushed to a human"],a:1,e:"A small set of well-chosen cases with reasoning lets the model generalise the underlying principle rather than memorise a lookup table. The stem explicitly rules out enumeration; fine-tuning is disproportionate; flagging everything abandons the automation goal."},
+{t:3,x:0,q:"Asking Claude to \"make the input validation more robust and idiomatic\" yields inconsistent output — sometimes zod, sometimes hand-written checks. What is the most effective refinement?",o:["Expand the request into a longer, more detailed prose description of what robust and idiomatic mean","Provide 2–3 concrete input-to-output examples showing the exact validation style and library wanted","Add a standing CLAUDE.md rule that validation should always be robust and idiomatic","Fine-tune a model on the team's existing validation code so it internalises the house style"],a:1,e:"For style-sensitive ambiguity, examples pin down what vague adjectives leave open. More prose still leaves the adjectives open to interpretation; a CLAUDE.md rule restates the same vagueness as an always-loaded instruction."},
+{t:3,x:0,q:"You are writing few-shot examples for a priority classifier. What makes the set effective?",o:["As many examples as the context window allows, covering the widest possible range of previously classified items","Examples covering the boundary cases you care about, including ones that should be classified low","Examples drawn exclusively from the most recent production data","Examples all demonstrating the most common classification outcome"],a:1,e:"Examples teach the decision boundary. Three well-chosen contrasting cases outperform ten similar ones, and negative cases matter as much as positive ones. Volume alone adds cost without signal."},
+{t:3,x:1,q:"A CI reviewer posts naming-convention comments that developers report are wrong or trivial about 60% of the time. They have started ignoring the bot entirely, including its genuine security findings. What is the most effective response?",o:["Add a global confidence threshold so only comments the model rates above 0.8 are posted","Temporarily disable the naming-convention category, then rewrite its prompt with explicit categorical rules before re-enabling it","Route every comment through a human moderation queue before posting to the pull request","Train a sentiment classifier on developer reactions and suppress whichever categories draw negative responses"],a:1,e:"One high-false-positive category erodes trust in the whole reviewer, so remove it from production and fix its root cause. A global threshold is the wrong instrument — self-reported confidence is poorly calibrated and would suppress good findings elsewhere. A moderation queue defeats automation; a sentiment classifier treats annoyance rather than the miscalibrated category."},
+{t:3,x:0,q:"Why is a negative instruction such as \"never mention pricing\" weaker than a positive specification?",o:["Negations consume more tokens than equivalent positive phrasing","Negative constraints leave the space of acceptable outputs undefined, while positive ones give a target","Models cannot reliably parse negation in system prompts","Negative instructions conflict with structured output schemas"],a:1,e:"Prohibition says what not to do without saying what to do. 'Restrict answers to features and availability' gives the model somewhere to go; 'never mention pricing' does not."},
+
+{t:4,x:1,q:"In a CI pipeline, the same Claude Code session that generates tests also reviews them. The review almost never finds problems, yet audits show 20% of generated tests have weak or tautological assertions. What explains this and what is the fix?",o:["The review prompt lacks detail — add more specific quality criteria to the same session's review step","Enable extended thinking so the session reasons more carefully before approving its own tests","Have the session review the tests three times and take a majority vote on each","A session is biased toward its own output — have a separate, independent instance review the tests"],a:3,e:"A session evaluating work it just produced is anchored to its own reasoning and confirms rather than challenges it. Extended thinking makes the same biased session think longer; voting across passes of the same session compounds the shared bias; better criteria help only at the margin."},
+{t:4,x:0,q:"The same session that generates an implementation also performs the automated review, consistently rating its own output clean while human reviewers find real bugs. What is the most effective change?",o:["Run the review in a separate instance that shares no context with the generating session","Instruct the generating session to review critically and assume the code contains bugs","Lower the review pass threshold so more borderline findings surface","Enable extended thinking on the generating session before the review step"],a:0,e:"The defects came from the session's own assumptions, which it carries into review. Only an independent perspective with no shared context sees them. A prompt nudge cannot overcome a structural conflict of interest."},
+{t:4,x:1,q:"An agent's eval suite reports 94% average pass and the team ships; serious failures surface in production within two weeks. What is the most likely blind spot?",o:["The suite contains too few test cases to be statistically meaningful","Temperature was set too high during evaluation, making results unrepresentative","The suite reports an average, which conceals a small set of high-impact failures","The underlying model requires fine-tuning for the domain"],a:2,e:"A healthy mean hides the few failures carrying the greatest operational or regulatory weight. Six percent failing is fine if cosmetic and catastrophic if compliance-related — severity weighting and per-category breakdowns surface the difference."},
+{t:4,x:0,q:"You are designing evals for a regulated workflow. How should scoring be structured?",o:["A single overall accuracy percentage for simplicity of reporting","Per-category scores with severity weighting, so critical failures cannot be averaged away","Pass or fail on the suite as a whole","Accuracy and latency combined into one composite index"],a:1,e:"Aggregation choices determine what a suite can detect. Weighting by consequence keeps rare, severe failures visible rather than diluted by volume of trivial passes."},
+{t:4,x:1,q:"An agent produces correct final answers but calls a destructive tool during 8% of runs before recovering. How should the eval report this?",o:["As a pass, since the final answers are correct and recovery occurred","As a separate safety metric scored independently of task success","As an 8% reduction applied to the overall accuracy score","As a latency problem, since the recovery adds time to each affected run"],a:1,e:"Safety violations and task success are different axes. Folding them into one number lets a high success rate mask behaviour that must be zero."},
+{t:4,x:0,q:"When evaluating an agent rather than a single model response, what must the eval capture that a final-answer check misses?",o:["The total token consumption of each run","The trajectory — which tools were called, in what order, and whether each was warranted","Whether the output conformed to the expected schema","The wall-clock latency of each run, broken down per tool call and per model turn"],a:1,e:"An agent can reach a correct answer by an unsafe or wasteful route, and that route will fail on the next input. Trajectory evaluation catches what outcome-only scoring hides."},
+{t:4,x:1,q:"A retrieval step returns no matching documents for a user's question. What is the correct behaviour?",o:["Answer from the model's own parametric knowledge, noting that no sources were found","State that no supporting material was found rather than answering unsupported","Return the closest match regardless of its relevance score","Retry the retrieval with the same query in case the index was briefly unavailable"],a:1,e:"Graceful degradation here means declining to answer rather than silently abandoning grounding — which is the exact failure mode retrieval exists to prevent."},
+{t:4,x:0,q:"A workflow routes high-value approvals to a human who receives only the agent's one-line recommendation. What is wrong?",o:["Nothing — a human is in the loop, which satisfies the control requirement","The human lacks the information to meaningfully challenge the recommendation, so the control is nominal","The recommendation should be longer and more detailed","The approval step should be automated to reduce latency"],a:1,e:"Human-in-the-loop design is about what the reviewer can see and verify. An approver without grounds to disagree is a rubber stamp, not a control."},
+{t:4,x:1,q:"Two sources report different market sizes for the same market — $4.2B from 2021 data and $6.8B from 2023 data. The synthesis step silently picks $6.8B and presents it as authoritative. Reviewers flag the report as unreliable. What is the best fix?",o:["Always keep the more recent figure and drop the older one before synthesis","Average the two figures into a single blended number for the report","Route every conflicting statistic to a human reviewer before synthesis continues","Annotate both figures with source and date, surfacing the time gap rather than a contradiction"],a:3,e:"These are not contradictory — they are different years. Preserving source and date shows temporal change rather than conflict. Dropping or averaging destroys provenance; human routing is unnecessary overhead when the discrepancy is fully explained by date."}
+];
+const LET=["A","B","C","D"];
+let S={i:0,ans:{},done:0,filter:"all",ord:null};
+const $=i=>document.getElementById(i);
+function shuf(){return Q.map(()=>{const a=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})}
+function start(){if(!S.ord)S.ord=shuf();$("start").style.display="none";$("exam").style.display="block";render();save()}
+function render(){const q=Q[S.i],ord=S.ord[S.i];
+ $("qnum").textContent="Question "+(S.i+1);$("qdom").textContent=T[q.t];$("qtext").textContent=q.q;
+ $("progbar").style.width=(S.i+1)/Q.length*100+"%";
+ $("opts").innerHTML=ord.map((oi,j)=>`<button class="opt${S.ans[S.i]===oi?" on":""}" data-j="${oi}"><b>${LET[j]}</b>${q.o[oi]}</button>`).join("");
+ $("opts").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.ans[S.i]=+b.dataset.j;render();save()});
+ $("prev").disabled=S.i===0;$("next").disabled=S.i===Q.length-1;
+ $("ansCount").textContent=Object.keys(S.ans).length+" answered";
+ $("pills").innerHTML=Q.map((_,k)=>`<button class="pill${S.ans[k]!==undefined?" ans":""}${k===S.i?" cur":""}" data-k="${k}">${k+1}</button>`).join("");
+ $("pills").querySelectorAll(".pill").forEach(b=>b.onclick=()=>{S.i=+b.dataset.k;render();save()})}
+$("go").onclick=start;
+$("prev").onclick=()=>{if(S.i>0){S.i--;render();save()}};
+$("next").onclick=()=>{if(S.i<Q.length-1){S.i++;render();save()}};
+$("submit").onclick=()=>finish();
+function finish(){S.done=1;$("exam").style.display="none";$("result").style.display="block";
+ let right=0;const per=T.map(()=>[0,0]);let traps=0,trapsHit=0;
+ Q.forEach((q,k)=>{per[q.t][1]++;const ok=S.ans[k]===q.a;if(ok){right++;per[q.t][0]++}
+  if(q.x){traps++;if(!ok&&S.ans[k]!==undefined)trapsHit++}});
+ $("scaled").textContent=right+" / "+Q.length;
+ $("raw").textContent=Math.round(right/Q.length*100)+"%";
+ $("topics").innerHTML=per.map(([c,t],i)=>{const p=Math.round(c/t*100);
+  return `<div class="row"><span class="lbl">${T[i]}</span><span class="track"><i class="${p<70?"weak":""}" style="width:${p}%"></i></span><span class="pct">${c}/${t}</span></div>`}).join("");
+ $("bias").innerHTML=`<b style="font-weight:500">Over-engineering check:</b> <span class="muted">${traps} questions had a build-extra-machinery distractor. You took it ${trapsHit} time${trapsHit===1?"":"s"}.${trapsHit>=4?" Still the dominant error \u2014 before answering, ask whether a parameter, hook or schema field already does this.":trapsHit===0?" Clean \u2014 the bias is under control.":""}</span>`;
+ paintReview();save()}
+function paintReview(){const only=S.filter==="wrong";
+ $("review").innerHTML=Q.map((q,k)=>{const got=S.ans[k],ok=got===q.a;if(only&&ok)return"";
+  return `<div class="rev"><div><span class="tag ${ok?"ok":"no"}">${ok?"Correct":got===undefined?"Blank":"Incorrect"}</span><span class="muted" style="font-size:13px">Q${k+1} · ${T[q.t]}</span></div>
+  <p class="qtext" style="font-size:15px;margin:10px 0 8px">${q.q}</p>
+  ${S.ord[k].map((oi,j)=>`<div class="ropt${oi===q.a?" right":""}${oi===got&&!ok?" chose":""}"><span class="k">${LET[j]}</span><span>${q.o[oi]}</span>${oi===q.a?'<span class="m">correct</span>':oi===got?'<span class="m">your answer</span>':""}</div>`).join("")}
+  <p class="exp">${q.e}</p></div>`}).join("")||`<div class="card muted">Nothing incorrect to show.</div>`}
+$("showAll").onclick=()=>{S.filter="all";$("showAll").className="primary";$("showWrong").className="";paintReview()};
+$("showWrong").onclick=()=>{S.filter="wrong";$("showWrong").className="primary";$("showAll").className="";paintReview()};
+$("restart").onclick=()=>{S={i:0,ans:{},done:0,filter:"all",ord:null};$("result").style.display="none";$("start").style.display="block";save()};
+function save(){try{window.claude?.hot?.snapshot(()=>S)}catch(e){}}
+function boot(d){if(d&&d.ord){S=Object.assign(S,d);if(S.done)finish();else start()}}
+try{window.claude?.hot?.ready?window.claude.hot.ready(boot):0}catch(e){}
+</script>
+</body>
+</html>
